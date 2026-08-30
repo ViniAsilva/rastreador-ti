@@ -7,13 +7,15 @@ namespace Core;
 use App\Controllers\HomeController;
 use App\Controllers\EquipamentosController;
 use App\Controllers\LoginController;
+use App\Controllers\UsuarioController;
 
-class Router
-{
+class Router {
     /** @var array<string, array<string, array{class-string, string}>> */
     private const ROUTES = [
         'GET' => [
             'login' => [LoginController::class, 'index'],
+            'login/cadastro' => [LoginController::class, 'cadastro'],
+            'logout' => [LoginController::class, 'logout'],
             'home' => [HomeController::class, 'index'],
             'home/equipamentos' => [EquipamentosController::class, 'index'],
             'home/equipamentos/novo' => [EquipamentosController::class, 'create'],
@@ -22,17 +24,23 @@ class Router
             'home/emprestimos' => [HomeController::class, 'emprestimos'],
             'home/manutencoes' => [HomeController::class, 'manutencoes'],
             'home/usuarios' => [HomeController::class, 'usuarios'],
+            'home/perfil' => [UsuarioController::class, 'perfil'],
+            'home/perfil/editar' => [UsuarioController::class, 'editar']
+
         ],
         'POST' => [
             'home/equipamentos' => [EquipamentosController::class, 'store'],
             'home/equipamentos/atualizar' => [EquipamentosController::class, 'update'],
             'home/equipamentos/excluir' => [EquipamentosController::class, 'destroy'],
+            'home/usuarios/excluir' => [HomeController::class, 'excluirUsuario'],
+            'home/perfil/atualizar' => [UsuarioController::class, 'atualizar'],
+            'home/perfil/excluir' => [UsuarioController::class, 'excluirProprio'],
             'login/autenticar' => [LoginController::class, 'autenticar'],
+            'login/cadastrar' => [LoginController::class, 'cadastrar']
         ],
     ];
 
-    public function run(): void
-    {
+    public function run(): void {
         $route = trim((string) ($_GET['rota'] ?? 'login'), '/');
         $route = $route === '' ? 'login' : $route;
         $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -52,8 +60,7 @@ class Router
         $controller->{$action}();
     }
 
-    private function routeExistsForAnotherMethod(string $route): bool
-    {
+    private function routeExistsForAnotherMethod(string $route): bool {
         foreach (self::ROUTES as $routes) {
             if (isset($routes[$route])) {
                 return true;
@@ -63,15 +70,13 @@ class Router
         return false;
     }
 
-    private function notFound(): void
-    {
+    private function notFound(): void {
         http_response_code(404);
         echo '<h1>Erro 404</h1>';
         echo '<p>Página não encontrada.</p>';
     }
 
-    private function methodNotAllowed(): void
-    {
+    private function methodNotAllowed(): void {
         http_response_code(405);
         echo '<h1>Erro 405</h1>';
         echo '<p>Método não permitido para esta rota.</p>';

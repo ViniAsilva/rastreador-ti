@@ -47,6 +47,12 @@
                     Entrar
                 </button>
 
+                <div class="text-center mt-3">
+                    <a href="?rota=login/cadastro" class="text-decoration-none">
+                        Criar conta
+                    </a>
+                </div>
+
                 <?php if (!empty($erro)): ?>
                     <div class="alert alert-danger">
                         <?= $erro ?>

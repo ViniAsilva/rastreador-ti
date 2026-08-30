@@ -1,5 +1,7 @@
 <?php
+
 /** @var string $basePath */
+$usuario = $_SESSION['usuario'] ?? null;
 $url = static fn(string $route): string => htmlspecialchars($basePath . '/' . $route);
 ?>
 <nav class="d-flex flex-column align-items-center py-4 bg-primary text-dark" style="width: 300px; min-height: 100vh;">
@@ -27,10 +29,46 @@ $url = static fn(string $route): string => htmlspecialchars($basePath . '/' . $r
                 <i class="bi bi-tools"></i> Manutenções
             </a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link text-white fs-4 rounded" href="<?= $url('home/usuarios') ?>">
-                <i class="bi bi-people"></i> Usuários
-            </a>
-        </li>
+        <?php if (($usuario['perfil'] ?? '') === 'admin'): ?>
+            <li class="nav-item">
+                <a class="nav-link text-white fs-4 rounded" href="<?= $url('home/usuarios') ?>">
+                    <i class="bi bi-people"></i> Usuários
+                </a>
+            </li>
+        <?php endif; ?>
     </ul>
+    <div class="px-2 mt-auto w-75">
+
+        <?php if ($usuario): ?>
+            <div class="dropdown w-100">
+
+                <button class="btn btn-light w-100 dropdown-toggle"
+                        data-bs-toggle="dropdown">
+
+                    <i class="bi bi-person-circle"></i>
+                    <?= htmlspecialchars($usuario['nome']) ?>
+
+                </button>
+
+                <ul class="dropdown-menu w-100">
+                    <li>
+                        <a class="dropdown-item" href="<?= $url('home/perfil') ?>">
+                            Meu Perfil
+                        </a>
+                    </li>
+
+                    <li><hr class="dropdown-divider"></li>
+
+                    <li>
+                        <a class="dropdown-item text-danger" href="<?= $url('logout') ?>">
+                            Sair
+                        </a>
+                    </li>
+                </ul>
+
+            </div>
+        <?php endif; ?>
+
+    </div>
+
 </nav>

@@ -1,4 +1,5 @@
 <?php
+
 /** @var string $view */
 $basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
 ?>
@@ -20,7 +21,26 @@ $basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''))
         <?php require dirname(__DIR__) . '/components/sidebar.php'; ?>
 
         <main class="flex-grow-1 p-4">
-            <?php require $view; ?>
+            <?php
+
+            $viewPath = $view;
+
+            $viewPath = str_replace('\\', '/', $viewPath);
+
+            $viewPath = preg_replace('/\.php\.php$/', '.php', $viewPath);
+
+            if (file_exists($viewPath)) {
+                require $viewPath;
+            } else {
+                $fallback = dirname(__DIR__) . '/' . ltrim($view, '/');
+
+                if (!str_ends_with($fallback, '.php')) {
+                    $fallback .= '.php';
+                }
+
+                require $fallback;
+            }
+            ?>
         </main>
     </div>
 
