@@ -1,5 +1,7 @@
 <?php
 
+use Core\Csrf;
+
 /** @var array<int, array{id: int, nome: string}> $categorias */
 /** @var array<string, string> $errors */
 /** @var array<string, string> $old */
@@ -8,6 +10,7 @@
 
 $value = static fn (string $field): string => htmlspecialchars($old[$field] ?? '');
 $invalidClass = static fn (string $field): string => isset($errors[$field]) ? ' is-invalid' : '';
+$csrfToken = Csrf::token();
 ?>
 <div class="mb-4">
     <h1 class="mb-1"><?= $equipmentId === null ? 'Novo equipamento' : 'Editar equipamento' ?></h1>
@@ -23,6 +26,7 @@ $invalidClass = static fn (string $field): string => isset($errors[$field]) ? ' 
 <div class="card shadow-sm border-0">
     <div class="card-body p-4">
         <form action="<?= htmlspecialchars($basePath) ?>/home/equipamentos<?= $equipmentId === null ? '' : '/atualizar' ?>" method="post" novalidate>
+            <input type="hidden" name="csrf" value="<?= htmlspecialchars($csrfToken) ?>">
             <?php if ($equipmentId !== null): ?>
                 <input type="hidden" name="id" value="<?= $equipmentId ?>">
             <?php endif; ?>
@@ -128,9 +132,10 @@ $invalidClass = static fn (string $field): string => isset($errors[$field]) ? ' 
 
                 <div class="col-md-3">
                     <label for="status" class="form-label">Status *</label>
+                    <p class="small text-muted">Em uso é controlado por Empréstimos. Marcar Manutenção abre uma ficha; conclua-a na aba Manutenções.</p>
                     <select class="form-select<?= $invalidClass('status') ?>" id="status" name="status" required>
                         <?php foreach (['disponivel' => 'Disponível', 'em_uso' => 'Em uso', 'manutencao' => 'Manutenção', 'baixado' => 'Baixado'] as $statusValue => $statusLabel): ?>
-                            <option value="<?= $statusValue ?>" <?= ($old['status'] ?? 'disponivel') === $statusValue ? 'selected' : '' ?>><?= $statusLabel ?></option>
+                            <option value="<?= $statusValue ?>" <?= ($old['status'] ?? 'disponivel') === $statusValue ? 'selected' : '' ?> <?= $statusValue === 'em_uso' && ($old['status'] ?? '') !== 'em_uso' ? 'disabled' : '' ?>><?= $statusLabel ?></option>
                         <?php endforeach; ?>
                     </select>
                     <?php if (isset($errors['status'])): ?><div class="invalid-feedback"><?= htmlspecialchars($errors['status']) ?></div><?php endif; ?>

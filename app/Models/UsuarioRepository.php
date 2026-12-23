@@ -7,13 +7,16 @@ namespace App\Models;
 use Config\Database;
 use PDO;
 
-class UsuarioRepository {
+class UsuarioRepository
+{
     private PDO $connection;
 
-    public function __construct() {
+    public function __construct()
+    {
         $this->connection = Database::getInstance();
     }
 
+<<<<<<< HEAD
     public function autenticar($usuario, $senha) {
         $sql = "SELECT * FROM usuarios WHERE nome = :usuario";
         $stmt = $this->connection->prepare($sql);
@@ -31,9 +34,32 @@ class UsuarioRepository {
                 'perfil' => $usuarioEncontrado['perfil']
             ];
             return true;
+=======
+    /** @return array{id: int, nome: string, email: string, perfil: string}|null */
+    public function autenticar(string $email, string $senha): ?array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT id, nome, email, senha_hash, perfil
+             FROM usuarios
+             WHERE email = :email AND ativo = 1
+             LIMIT 1'
+        );
+        $statement->execute(['email' => $email]);
+        $usuario = $statement->fetch();
+
+        if ($usuario === false || !password_verify($senha, $usuario['senha_hash'])) {
+            return null;
+>>>>>>> upstream/main
         }
 
-        return false;
+        return $usuario;
+    }
+
+    public function findActive(int $id): ?array
+    {
+        $statement = $this->connection->prepare('SELECT id, nome, email, perfil, senha_hash FROM usuarios WHERE id = ? AND ativo = 1');
+        $statement->execute([$id]);
+        return $statement->fetch() ?: null;
     }
 
     public function findByNome(string $usuario): array|false {

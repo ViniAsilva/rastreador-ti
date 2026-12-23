@@ -6,7 +6,9 @@ namespace App\Controllers;
 
 use App\Models\UsuarioModel;
 use Core\Controller;
+use Core\Csrf;
 
+<<<<<<< HEAD
 class LoginController extends Controller {
     public function index(): void {
         $this->viewAuth('login');
@@ -17,17 +19,44 @@ class LoginController extends Controller {
         $senha = $_POST['senha'] ?? "";
         $usuarioModel = new UsuarioModel();
         $usuarioEncontrado = $usuarioModel->autenticar($usuario, $senha);
+=======
+class LoginController extends Controller
+{
+    public function index(): void
+    {
+        if (isset($_SESSION['usuario_id'])) {
+            $this->redirect('home');
+        }
 
-        if ($usuarioEncontrado) {
-            header('Location: /rastreador-ti/public/home');
-            exit();
+        $this->viewAuth('login');
+    }
+
+    public function autenticar(): void
+    {
+        Csrf::validar();
+>>>>>>> upstream/main
+
+        $email = trim((string) ($_POST['email'] ?? ''));
+        $senha = (string) ($_POST['senha'] ?? '');
+        $usuario = (new UsuarioModel())->autenticar($email, $senha);
+
+        if ($usuario !== null) {
+            session_regenerate_id(true);
+            $_SESSION['usuario_id'] = (int) $usuario['id'];
+            $_SESSION['usuario_nome'] = $usuario['nome'];
+            $_SESSION['usuario_perfil'] = $usuario['perfil'];
+            $_SESSION['senha_versao'] = hash('sha256', $usuario['senha_hash']);
+            unset($_SESSION['csrf_token']);
+            $this->redirect('home');
         }
 
         $this->viewAuth('login', [
-            'erro' => 'Usuário ou senha inválido.'
+            'erro' => 'E-mail ou senha inválidos.',
+            'email' => $email,
         ]);
     }
 
+<<<<<<< HEAD
     public function logout(): void {
         session_start();
 
@@ -63,5 +92,20 @@ class LoginController extends Controller {
 
         header('Location: ?rota=login');
         exit;
+=======
+    public function logout(): void
+    {
+        Csrf::validar();
+
+        $_SESSION = [];
+
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+        }
+
+        session_destroy();
+        $this->redirect('login');
+>>>>>>> upstream/main
     }
 }
